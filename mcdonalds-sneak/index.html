@@ -616,16 +616,11 @@ body{background-color:#e9dfca;padding:0}
 .stage:not(.live3d) #kevinTag,.stage:not(.live3d) .nameplate{top:auto!important;bottom:13%;left:16%!important;right:auto;transform:none!important;font:bold 11px Georgia}
 .stage:not(.live3d) .nameplate{left:auto!important;right:13%}
 .desk{background:repeating-linear-gradient(2deg,#a5714312 0 1px,transparent 2px 8px),linear-gradient(105deg,#daae7d,#f0cd96 48%,#cd945d);border-top:4px solid #af7646;padding:0 11px 10px}
-.laptop{width:88%;max-width:365px;background:#233d39;color:#fff5d9;border:5px solid #383c3d;border-top:none;box-shadow:inset 0 -2px #162d2a,0 4px 0 #888d88;display:flex;justify-content:space-evenly;align-items:center;padding:8px 0;font:bold 12px/1.25 system-ui;border-radius:0 0 6px 6px}
 .laptop b{color:#ffd469}
-.food-wrap,.food-wrap:active{isolation:isolate;overflow:hidden;background:linear-gradient(110deg,#e2e1d7,#b3b8bb);border:1px solid #777870;border-bottom:4px solid #777870;border-radius:5px 5px 17px 17px;box-shadow:0 6px 8px #65371057;margin:3px 0 9px;gap:2px}
-.food-wrap:before{content:"";position:absolute;inset:6% 7% 30%;transform:perspective(200px) rotateX(11deg);background:repeating-linear-gradient(0deg,transparent 0 19px,#9fa29d 19px 22px),repeating-linear-gradient(90deg,#414445 0 21px,#9fa29d 21px 24px);border:4px solid #959994;border-radius:7px;z-index:-2}
-.food-wrap:after{content:"";width:43%;height:24%;bottom:3%;position:absolute;border:1px solid #858886;border-radius:6px;z-index:-1}
 #mealTrack{background:#fff7e6;border-radius:7px;padding:0 5px}
 #pass,.food-name{background:#fff4dc;padding:3px 7px;border-radius:5px;color:#493620}
 .food{filter:drop-shadow(0 5px 4px #31190770);transition:transform .14s}
 .hiding .food{transform:translateY(22%) scale(.8)}
-.glazed:after{content:"";position:absolute;right:16%;bottom:30%;width:26%;height:14%;background:#b93e16;border-radius:60% 50% 60% 30%;box-shadow:inset 0 3px #f98941;transform:rotate(-32deg)}
 #tool{position:absolute;right:5%;top:33%;z-index:4;transform:rotate(4deg);min-width:72px;padding:7px 5px;background:#ffecac;color:#552b1c;border:2px solid #4a2e1f;border-radius:12px;box-shadow:2px 4px #583822;touch-action:manipulation;cursor:pointer}
 #tool small,#tool strong{display:block;font:bold 10px/1.3 system-ui}
 #tool strong{font-size:15px}
@@ -646,11 +641,35 @@ body{background-color:#e9dfca;padding:0}
 .eat-btn.waitTool{background:#355849;color:#fff2ce;font-size:16px}
 .reach{position:absolute;width:115px;left:50%;top:42%;z-index:5;animation:wipe .36s ease-out both;pointer-events:none}
 .reach.pick{animation:pick .28s ease-out both}
-.reach.dip{animation:dip .34s ease-in-out both}
 @keyframes pick{0%{transform:translate(45%,75%)}38%{transform:translate(-12%,0)}100%{transform:translate(20%,130%) scale(1.65)}}
 @keyframes wipe{0%{transform:translate(80%,25%)}55%{transform:translate(-45%,35%) scale(1.35)}100%{transform:translate(35%,140%) scale(1.7)}}
-@keyframes dip{0%,100%{transform:translate(-10%,15%)}50%{transform:translate(70%,28%) rotate(-18deg)}}
 @media(prefers-reduced-motion:reduce){.reach{display:none}}
+/* Far edge: a laptop. Near edge: parchment on a wood desk. */
+.laptop,.keys{flex:none;width:83%;max-width:348px}
+.laptop{background:#233d39;color:#fff5d9;border:4px solid #383c3d;border-top:none;display:flex;justify-content:space-evenly;align-items:center;padding:5px 0;font:bold 12px/1.25 system-ui}
+.keys{height:31px;position:relative;background:linear-gradient(140deg,#c5c9c8,#ebece4 52%,#a4a8a4);transform:perspective(150px) rotateX(16deg);border-radius:0 0 7px 7px;box-shadow:0 2px #737774,0 4px 5px #6635135c}
+.keys:before{content:"";position:absolute;inset:2px 6% 9px;background:repeating-linear-gradient(0deg,transparent 0 5px,#c0c4c2 5px 7px),repeating-linear-gradient(90deg,#353b3d 0 14px,#c0c4c2 14px 16px);border-radius:3px}
+.keys:after{content:"";position:absolute;inset:auto 36% 1px;border:1px solid #969a99;border-radius:2px;height:6px}
+.food-wrap,.food-wrap:active{isolation:isolate;overflow:hidden;background:transparent;border:0;margin:8px 0;gap:3px;padding:2px 0}
+.food-wrap:before{content:"";position:absolute;z-index:-1;inset:3% 20% 4%;background:repeating-linear-gradient(45deg,#bb7c4210 0 1px,transparent 1px 6px),#fff6df;border-radius:6px;box-shadow:0 3px 4px #67401b47;transform:rotate(-2deg)}
+#pass,.food-name{padding:1px 4px;background:transparent;font-size:11px;border:none}
+#mealTrack{background:transparent;gap:3px}
+#mealTrack span{width:24px;height:21px;font-size:14px}
+#tool{top:40%;right:4%;min-width:66px}
+.food{filter:drop-shadow(0 3px 2px #5d30174d)}
+.food-img-wrap,.food-wrap.dessert .food-img-wrap{height:80px;max-height:clamp(32px,100cqh - 69px,112px);height:clamp(32px,100cqh - 69px,112px)}
+.food-img-wrap img,.food-wrap.dessert img,.drink-art,.coated{height:100%;max-height:100%;width:auto}
+.coated.dipping{animation:dipNugget .36s ease-in-out}
+.dipping .sauce{animation:coat .36s step-end}
+@keyframes dipNugget{45%{transform:translate(55px,7px) rotate(42deg)}}
+@keyframes coat{0%{opacity:0}45%{opacity:1}}
+@media(max-height:730px),(max-width:355px){.desk #pass{display:none}.laptop{font-size:11px;padding:3px 0;width:89%}.keys{height:24px;width:89%}.food-wrap{gap:1px}.food-img-wrap,.food-wrap.dessert .food-img-wrap{height:clamp(30px,100cqh - 49px,88px);max-height:88px}.food-wrap:before{inset:2% 20%}.food-name{font-size:10px}}
+@media(max-height:610px){.keys{height:17px}.keys:before{bottom:3px}.keys:after,.desk #mealTrack{display:none}.food-img-wrap,.food-wrap.dessert .food-img-wrap{height:clamp(26px,100cqh - 23px,76px)}.food-wrap{margin:5px 0}.desk .eat-btn{padding:5px}.laptop{font-size:10px}.desk{padding-bottom:4px}}
+@media(prefers-reduced-motion:reduce){.coated.dipping,.dipping .sauce{animation:none}}
+.food-img-wrap .coated,.food-img-wrap img[alt="麦乐鸡"]{height:76%}
+.food-img-wrap img[alt="苹果派"]{height:84%}
+.hiding .food{transform:translateY(9%) scale(.8)}
+@media(max-height:610px){.food-img-wrap,.food-wrap.dessert .food-img-wrap{height:clamp(26px,100cqh - 23px,94px);max-height:94px}}
 </style>
 </head>
 <body>
@@ -686,7 +705,7 @@ body{background-color:#e9dfca;padding:0}
 
   <!-- 课桌 -->
   <div class="desk">
-    <div class="laptop"><b id="level"></b><span id="mission"></span></div><div class="food-wrap" role="button" aria-label="点一下吃一口 · Tap for one bite"><div id="pass" hidden></div><div id="mealTrack" aria-label="Meal progress"></div>
+    <div class="laptop"><b id="level"></b><span id="mission"></span></div><div class="keys" aria-hidden="true"></div><div class="food-wrap" role="button" aria-label="点一下吃一口 · Tap for one bite"><div id="pass" hidden></div><div id="mealTrack" aria-label="Meal progress"></div>
       <div id="combo" class="combo" hidden></div><div class="food" id="food"></div>
     </div>
     <button type="button" id="tool" hidden><i></i><strong></strong><small></small></button>
@@ -1491,7 +1510,6 @@ function gameAccount(root,key,refreshBoard){
     const reach=document.createElement("div");
     reach.className="reach "+kind;
     const item=kind==="pick"?'<rect x="5" y="4" width="10" height="57" rx="3" fill="#ffd256" stroke="#b67219" transform="rotate(-16 8 8)"/>':
-      kind==="dip"?'<path fill="#d98b38" d="M6 27Q-5 16 12 9L34 2Q51 2 51 20Q41 36 6 27"/><path fill="#ad3615" d="M7 29Q-5 20 9 12Q13 28 26 27Z"/>':
       '<path fill="#fffdf2" d="M3 9L55 0L64 39L13 51Z"/>';
     reach.innerHTML='<svg viewBox="0 0 138 110" fill="#f5c08c" stroke="#72412c" stroke-width="2.4" stroke-linejoin="round">'+
       '<path d="M113 77L86 98L56 79Q37 76 25 61L14 39Q11 29 24 31L44 43L31 21Q27 11 40 11L71 22Q85 31 91 57Z"/>'+item+
@@ -1502,11 +1520,12 @@ function gameAccount(root,key,refreshBoard){
   function useTool(){
     if(!S.running||S.over||!S.task||performance.now()>=S.deadline)return;
     if(S.task==="dip"&&!S.safe){catchPlayer();return;}
-    gesture(S.task);
+    if(S.task!=="dip")gesture(S.task);
     S.dipped=S.task==="dip";
     S.task=null;
     beep(S.dipped?450:720,.07,"sine",.08);
     renderFood();
+    if(S.dipped)foodEl.querySelector(".coated").classList.add("dipping");
   }
   tool.onclick=useTool;
   function fries(count){
@@ -1577,7 +1596,15 @@ function gameAccount(root,key,refreshBoard){
       }
       if (fraction) wrapArt.appendChild(img);
     }
-    if(S.foodIdx===2 && S.dipped)wrapArt.classList.add("glazed");
+    if(S.foodIdx===2 && S.dipped && !eaten){
+      // The coating shares the nugget's alpha and disappears with its first bite.
+      wrapArt.innerHTML='<svg class="coated" viewBox="0 0 241 300" aria-label="已蘸酱 · Dipped" role="img">'+
+        '<defs><linearGradient id="bbq" x2="0" y2="1"><stop stop-color="#702610"/><stop offset=".72" stop-color="#ba4c14"/><stop offset="1" stop-color="#8c3011"/></linearGradient>'+
+        '<mask id="crust" style="mask-type:alpha"><use href="#piece"/></mask></defs>'+
+        '<image id="piece" width="241" height="300" href="'+FOOD_IMGS[name]+'"/>'+
+        '<g mask="url(#crust)" class="sauce"><path fill="url(#bbq)" opacity=".9" d="M42 0H220V88Q194 93 179 78C157 60 166 104 149 99S146 73 127 73Q110 76 100 66T42 63Z"/>'+
+        '<path d="M122 52Q139 37 156 46M171 51l5 4" fill="none" stroke="#ffc486" stroke-width="6" stroke-linecap="round"/></g></svg>';
+    }
     foodEl.replaceChildren(wrapArt);
     eatBtn.textContent = FOODS[S.foodIdx].drink ? "喝一口 · Tap to sip" : "吃一口 · Tap to eat";
     // 食物名放在食物下方（正常文档流，避免和按钮重叠）
