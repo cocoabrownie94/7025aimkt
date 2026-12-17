@@ -19,12 +19,16 @@ body{background-color:#e9dfca;padding:0}
 .topbar .score-box .val{color:var(--sun);-webkit-text-stroke:0}
 .topbar .brand .arch{display:none}
 .topbar .brand .name small{letter-spacing:.04em;font-size:8px}
-.poster{padding:clamp(14px,3.6dvh,36px) 0 0;background:radial-gradient(#ad72231a .8px,transparent 1px) 0 0/7px 7px}
+.poster{padding:clamp(14px,3.6dvh,36px) 0 0}
+.overlay .start-panel,.campus .panel.courseCard{background-image:radial-gradient(#ad72231a .8px,transparent 1px);background-size:7px 7px}
 .poster h1{font:1000 10.5cqw/1.15 "PingFang SC","Microsoft Yahei",sans-serif;letter-spacing:-.04em;color:var(--pine);transform:rotate(-3deg);-webkit-text-stroke:.025em currentColor;text-shadow:0 .075em #f1d5a4}
 .poster em{color:var(--tomato);font-style:normal;position:relative}
 .poster em:after{content:"";position:absolute;top:1%;right:-.62em;width:.5em;height:.54em;background:var(--tomato);clip-path:polygon(0 61%,16% 0,32% 4%,17% 67%,81% 20%,92% 37%,31% 84%,100% 81%,100% 100%,0 100%)}
 .english{display:inline-block;transform:rotate(-3deg);font:bold italic 5cqw/1.4 Georgia,serif;margin:5px 0 1.5%;background:linear-gradient(transparent 57%,#ffcf59 58% 88%,transparent 89%);color:#473627;padding:0 10px}
-.start-panel .hero{width:97%;margin:2% auto 0;border:0;border-radius:0;mix-blend-mode:multiply;background:none}
+.start-panel .hero{width:97%;margin:2% auto 0;border:0;border-radius:0;aspect-ratio:1208/696;display:grid;place-items:center;background:#f5ead6}
+.start-panel .hero button{border:1px solid #ac885d;background:var(--sheet);border-radius:10px;padding:12px;color:var(--pine)}
+.start-panel .hero{position:relative}
+.start-panel .hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(#ad72231a .8px,transparent 1px) 0 0/7px 7px}
 .controls{padding:0 6% 10px;display:flex;flex:1 0 auto;flex-direction:column;justify-content:space-evenly;gap:10px}
 .cover-hint{margin:10px 0 3px;font-size:clamp(15px,4.6cqw,20px);font-weight:800}
 .cover-hint b{background:linear-gradient(transparent 50%,#ffdc7a 50%);white-space:nowrap}
@@ -113,8 +117,12 @@ body{background-color:#e9dfca;padding:0}
 .receipt .again{position:sticky;bottom:3px;z-index:2}
 #noise{position:absolute;bottom:7px;left:8px;display:flex;align-items:center;gap:5px;padding:4px 7px;background:#fff7e5ee;border:1px solid #936f4e;border-radius:10px;color:var(--pine);font-size:11px;font-weight:bold}
 #noise.loud{color:#ac291f;background:#ffe8aa}
-#noise meter{width:54px;height:13px}
-#noise.loud meter::-webkit-meter-optimum-value{background:#c73220}
+#noise{--bar:#36975d}
+#noise.warm{--bar:#e5a01b}
+#noise.loud{--bar:#c73220}
+#noise meter{width:54px;height:13px;accent-color:var(--bar)}
+#noise meter::-webkit-meter-optimum-value{background:var(--bar)}
+#noise meter::-moz-meter-bar{background:var(--bar)}
 .stage:has(#outburst:not([hidden])) #noise{display:none}
 #deal{position:absolute;right:4%;bottom:3%;z-index:4;border:2px solid #452625;border-radius:14px;box-shadow:2px 3px #452625;background:#fff8ea;color:#8a2927;padding:7px 11px;cursor:pointer;font-family:inherit;touch-action:manipulation}
 #deal:before{content:"";position:absolute;right:18%;top:-9px;width:13px;height:13px;background:#fff8ea;transform:rotate(45deg);border:solid #452625;border-width:2px 0 0 2px}
@@ -170,7 +178,7 @@ body{background-color:#e9dfca;padding:0}
 #tool small,#tool strong{display:block;font:bold 10px/1.3 system-ui}
 #tool strong{font-size:15px}
 #tool i{display:block;width:38px;height:23px;margin:2px auto 5px;background:#fffdf9;border:1px solid #bf9b6c;box-shadow:-3px 3px #f9faf8,-4px 4px #bf9b6c;transform:rotate(-12deg)}
-#tool.dip i{background:radial-gradient(ellipse at 35% 24%,#ffb35a,#bc390f 31%);border:3px solid #fff;border-radius:45%;box-shadow:0 4px #ba9e84;transform:none}
+#tool.dip i,.dipBowl{background:radial-gradient(ellipse at 35% 24%,#ffb35a,#bc390f 31%);border:3px solid #fff;border-radius:45%;box-shadow:0 4px #ba9e84;transform:none}
 .pulse{animation:toolpop .3s}
 @keyframes toolpop{50%{transform:translateY(-9px) rotate(-6deg)}}
 .combo{background:#fff1c8;padding:4px;border-radius:6px}
@@ -205,13 +213,11 @@ body{background-color:#e9dfca;padding:0}
 .food-img-wrap,.food-wrap.dessert .food-img-wrap{height:80px;max-height:clamp(32px,100cqh - 69px,112px);height:clamp(32px,100cqh - 69px,112px)}
 .food-img-wrap img,.food-wrap.dessert img,.drink-art,.coated{height:100%;max-height:100%;width:auto}
 
-.dipping .sauce{animation:coat .34s step-end}
-@keyframes dipNugget{45%,58%{transform:translate(var(--dipX),var(--dipY)) rotate(24deg) scale(.86)}}
-@keyframes coat{0%{opacity:0}45%{opacity:1}}
+@keyframes dipNugget{40%,55%{transform:translate(var(--dipX),var(--dipY)) rotate(16deg) scale(.9)}}
 @media(max-height:730px),(max-width:355px){.desk #pass{display:none}.laptop{font-size:11px;padding:3px 0;width:89%}.keys{height:24px;width:89%}.food-wrap{gap:1px}.food-img-wrap,.food-wrap.dessert .food-img-wrap{height:clamp(30px,100cqh - 49px,88px);max-height:88px}.food-wrap:before{inset:2% 20%}.food-name{font-size:10px}}
 @media(max-height:610px){.keys{height:17px}.keys:before{bottom:3px}.keys:after,.desk #mealTrack{display:none}.food-img-wrap,.food-wrap.dessert .food-img-wrap{height:clamp(26px,100cqh - 23px,76px)}.food-wrap{margin:5px 0}.desk .eat-btn{padding:5px}.laptop{font-size:10px}.desk{padding-bottom:4px}}
 @media(prefers-reduced-motion:reduce){.food-img-wrap.dipping,.dipping .sauce{animation:none}}
-.food-img-wrap .coated,.food-img-wrap img[alt="麦乐鸡"]{height:76%}
+.food-img-wrap canvas,.food-img-wrap img[alt="麦乐鸡"]{height:76%;width:auto;max-width:100%;object-fit:contain}
 .food-img-wrap img[alt="苹果派"]{height:84%}
 .hiding .food{transform:translateY(9%) scale(.8)}
 @media(max-height:610px){.food-img-wrap,.food-wrap.dessert .food-img-wrap{height:clamp(26px,100cqh - 23px,94px);max-height:94px}}
@@ -302,7 +308,18 @@ body{background-color:#e9dfca;padding:0}
 .desk .reach.pick{left:44%;top:33%;animation:pluck .39s both}
 @keyframes pluck{0%{transform:translate(46%,45%);opacity:0}25%{transform:translate(0,0);opacity:1}80%{transform:translate(13%,-28%) rotate(12deg);opacity:1}100%{transform:translate(30%,-40%);opacity:0}}
 .desk .food.bite{animation:none}
-.food-img-wrap.dipping{animation:dipNugget .34s ease-in-out;transform-origin:50% 20%}
+.food-img-wrap.dipping{animation:dipNugget .45s ease-in-out;transform-origin:50% 18%}
+.dipBowl{position:absolute;z-index:4;pointer-events:none}
+.desk .dunking .food{z-index:5;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+  .dipBowl{animation:bringSauce .45s ease-in-out}
+}
+@keyframes bringSauce{40%,55%{transform:translateX(var(--sauceX))}}
+.desk .cleaning .typing{visibility:hidden}
+.desk .cleaning .reach.hands{top:auto;bottom:4%;left:50%;width:min(58cqw,94cqh,230px);transform:translateX(-50%);animation:liftHands .55s ease both;z-index:8}
+.reach.hands .rub{animation:rubPalm .21s ease-in-out alternate 2}
+@keyframes liftHands{0%,100%{transform:translate(-50%,85%);opacity:0}20%,80%{transform:translate(-50%,0);opacity:1}}
+@keyframes rubPalm{to{transform:translate(-25px,8px) rotate(-3deg)}}
 .hiding .desk .food,.hiding .desk .reach{transform:translateY(155%);animation:none}
 @media(prefers-reduced-motion:no-preference){
 .game:not(.hiding) .desk .food.bite:not([data-dish="0"]){animation:raiseBite .33s ease-out}
@@ -394,7 +411,7 @@ body{background-color:#e9dfca;padding:0}
 
 /* Course map, stage brief and report */
 .game .overlay.campus{background:#19392fee;padding:10px}
-.campus .panel.courseCard{width:400px;padding:0 15px 14px;border:2px solid #292219;background:#fff9ec;color:#244638;text-align:center;box-shadow:0 5px #292219;border-radius:18px;scrollbar-width:thin;letter-spacing:0;line-height:1.35;overscroll-behavior:contain}
+.campus .panel.courseCard{width:400px;padding:0 15px 14px;border:2px solid #292219;background-color:#fff9ec;color:#244638;text-align:center;box-shadow:0 5px #292219;border-radius:18px;scrollbar-width:thin;letter-spacing:0;line-height:1.35;overscroll-behavior:contain}
 .courseCard header{margin:0 -15px 12px;padding:13px 5px;color:#fff6da;background:#21483b;font-weight:850;letter-spacing:.07em;font-size:14px}
 .courseCard h2{margin:6px 0 12px;font-size:23px;color:inherit;letter-spacing:.03em}
 .courseCard small{display:block;font-size:13px;line-height:1.35}
@@ -525,11 +542,11 @@ body{background-color:#e9dfca;padding:0}
 }
 .desk #tool:disabled{pointer-events:none}
 .game .desk #tool.dip:disabled{background:transparent;box-shadow:none;border-color:transparent;opacity:1}
-.game .desk #tool.dip:disabled :is(strong,small){visibility:hidden}
+.game .desk #tool.dip:disabled{visibility:hidden}
 .game .food-wrap .codebar{display:flex;justify-content:space-between;gap:4px;font-size:clamp(10px,3.1cqw,13px)}
 .game .food-wrap .codebar i{display:none}
 .game .food-wrap .codebar #pass{font-size:11px}
-@media(prefers-reduced-motion:reduce){.food-img-wrap.dipping,.dipping .sauce{animation:none}}
+@media(prefers-reduced-motion:reduce){.food-img-wrap.dipping,.reach.hands .rub{animation:none}}
 .starGuide>div{grid-template-columns:57px 48px 1fr}
 .starGuide span{font-size:clamp(11px,3.35vw,13px)}
 .starGuide small{font-size:clamp(10px,3vw,11px)}
