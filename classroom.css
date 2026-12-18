@@ -550,3 +550,5 @@ body{background-color:#e9dfca;padding:0}
 .starGuide>div{grid-template-columns:57px 48px 1fr}
 .starGuide span{font-size:clamp(11px,3.35vw,13px)}
 .starGuide small{font-size:clamp(10px,3vw,11px)}
+.game #eatBtn.rushReady{position:relative}
+.game #eatBtn.rushReady::after{content:"抢吃一口 · GO!";position:absolute;inset:0;border-radius:inherit;background:#ffe08a;color:#3a2b18;display:grid;place-items:center;font-weight:900;pointer-events:none}

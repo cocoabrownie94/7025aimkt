@@ -1006,6 +1006,8 @@ body{background-color:#e9dfca;padding:0}
 .starGuide>div{grid-template-columns:57px 48px 1fr}
 .starGuide span{font-size:clamp(11px,3.35vw,13px)}
 .starGuide small{font-size:clamp(10px,3vw,11px)}
+.game #eatBtn.rushReady{position:relative}
+.game #eatBtn.rushReady::after{content:"抢吃一口 · GO!";position:absolute;inset:0;border-radius:inherit;background:#ffe08a;color:#3a2b18;display:grid;place-items:center;font-weight:900;pointer-events:none}
 </style>
 </head>
 <body>
@@ -2072,8 +2074,8 @@ function gameAccount(root,key,refreshBoard,course){
   const tool=document.getElementById("tool");
   const missions={hands:["擦手","Wipe hands"],mouth:["擦嘴","Wipe mouth"],dip:["蘸酱","Dip"]};
   const courses=[
-    ["薯不胜薯","Fry Me If You Can",40,[0],"回头就停，闪「抢吃」就吃。连吃太响会引来老师。","Stop on turns. Tap on GO. A red noise bar draws attention."],
-    ["堡露身份","Burger Busted",35,[1],"两边都要看！每次假回头只计一次抢吃。","Watch both sides. One GO bite per fake."],
+    ["薯不胜薯","Fry Me If You Can",40,[0],"老师刚侧身，抢吃一口！转过脸，马上停手。","Tap once as he starts to turn. Stop when he faces you!"],
+    ["堡露身份","Burger Busted",35,[1],"Kevin 刚起身也能抢吃！按钮一亮点一下，每次只算一口。","Kevin standing up? Tap on GO! One quick bite per turn."],
     ["手下留油","Sticky Situation",40,[0,1],"点同桌气泡，换 3 秒掩护。随时能擦手、擦嘴。","Tap your deskmate’s bubble for 3s of cover. Wipe anytime."],
     ["酱心独运","Dip or Die",40,[2],"两人都背对你时蘸酱，一次吃 6 口。有人回头就停，擦嘴安全。","Dip when both look away. Six bites per dip. Wipe anytime."],
     ["食面埋伏","Snack Attack",45,[3,4],"点同桌想吃的食物。给错或太慢，同桌会喊出声！","Pick your deskmate’s snack. A mistake or delay draws attention!"],
@@ -2352,7 +2354,14 @@ function gameAccount(root,key,refreshBoard,course){
       nodes[i].classList.toggle("lost", i >= S.lives);
     }
   }
+  function showRushCue(){
+    const ready=S.running&&!S.over&&!S.task&&S.warn&&!S.teacherLooking&&!S.rushTaken;
+    eatBtn.classList.toggle("rushReady",ready);
+    if(ready)eatBtn.setAttribute("aria-label","抢吃一口 · GO!");
+    else eatBtn.removeAttribute("aria-label");
+  }
   function renderStatus(){
+    showRushCue();
     if(!S.running || S.over){ return; }
     if(S.foodIdx===5){
       statusTag.textContent="下课啦 · Free time!";
@@ -2364,7 +2373,7 @@ function gameAccount(root,key,refreshBoard,course){
       statusTag.textContent = S.actor==="both"?"两人要回头 · Both!":S.actor==="kevin"?"Kevin 起身 · Watch!":"Xi Li 侧身 · Watch!";
       statusTag.className = "status-tag alert";
     } else {
-      statusTag.textContent = S.rushUntil>performance.now()?"抢吃！ · GO!":"安全 · Safe";
+      statusTag.textContent = "安全 · Safe";
       statusTag.className = "status-tag";
     }
   }
@@ -2511,7 +2520,7 @@ function gameAccount(root,key,refreshBoard,course){
   });
   function rand(min,max){return min+Math.random()*(max-min);}
   function canAsk(){
-    if(!S.running||S.noiseAlert||S.warn||S.rushUntil>performance.now()||S.task||S.offer||S.cover||!S.safe||S.foodIdx===5)return false;
+    if(!S.running||S.noiseAlert||S.warn||S.task||S.offer||S.cover||!S.safe||S.foodIdx===5)return false;
     return level()>=3 && S.offers<[0,0,0,4,3,5,6][level()] &&
       (performance.now()>=S.nextOfferAt||S.offers<goals[level()]&&ratio()>=(S.offers+1)/(goals[level()]+1));
   }
@@ -2524,7 +2533,7 @@ function gameAccount(root,key,refreshBoard,course){
   function startWarn(){
     if(!S.running||S.over||!S.safe||S.foodIdx===5)return;
     if(performance.now()>=S.deadline){updateClock();return;}
-    S.turns++;S.rushUntil=0;
+    S.turns++;S.rushTaken=false;
 
     const previous=S.actor,d=difficulty();
 
@@ -2549,7 +2558,6 @@ function gameAccount(root,key,refreshBoard,course){
       S.lookTimer=setTimeout(()=>{
         S.warn=false;
         const windowMs=rand(415,590);
-        S.rushUntil=performance.now()+windowMs;
         renderTeacher();renderStatus();queueWarning(windowMs);
       },rand(285,415));
     } else {
@@ -2700,8 +2708,9 @@ function gameAccount(root,key,refreshBoard,course){
     if(S.bitesLeft<=0)return;
     const now=performance.now();
     if(level()<=3&&now-S.lastBite<135)return;
-    if(S.rushUntil>now){
-      S.rushUntil=0;S.rushes++;
+    if(S.warn){
+      if(S.rushTaken)return;
+      S.rushTaken=true;S.rushes++;
       renderStatus();
       if(rushGoals[level()])comic("GO ✓",false,330);
     }
@@ -2720,6 +2729,8 @@ function gameAccount(root,key,refreshBoard,course){
   }
   function elapsedMs(){return performance.now()-S.stageStart;}
   function stopStage(){
+    eatBtn.classList.remove("rushReady");
+    eatBtn.removeAttribute("aria-label");
     S.running=false;clearMotion();
     clearInterval(clockTimer);clearTimeout(S.lookTimer);clearTimeout(S.lookEndTimer);
     closeOffer();stopEating();resetCombo();calmDown();
@@ -2824,6 +2835,7 @@ function gameAccount(root,key,refreshBoard,course){
 
   var clockTimer;
   function updateClock(){
+    showRushCue();
     if(!S.running)return;
     const now=performance.now();
     const seconds=Math.max(0,Math.ceil((S.deadline-now)/1000));
@@ -2943,7 +2955,7 @@ function gameAccount(root,key,refreshBoard,course){
     FOODS[2].bites=(n===4?5:3)*bitesPerNugget;
     const plates=spec[3].map(i=>({i,left:FOODS[i].bites,dipped:false,task:i===2?"dip":null}));
     Object.assign(S,{stage:n,profile:player(),plates,total:total(plates,"left"),done:0,stageStart:now,
-      deadline:now+spec[2]*1000,actor:"prof",turns:0,lastPatrol:0,lastFeint:false,fakes:0,rushes:0,rushUntil:0,quiet:false,
+      deadline:now+spec[2]*1000,actor:"prof",turns:0,lastPatrol:0,lastFeint:false,fakes:0,rushes:0,rushTaken:false,quiet:false,
       musicAt:now,beat:0,seconds:-1,scoops:0,hits:0,score:0,offers:0,nextOfferAt:now+3200,
       noiseAlert:false,noise:0,noiseAt:now,checks:0,closeCalls:0,started:true,freezeUntil:0,maxCombo:0,
       lives:hearts[n],lastBite:-Infinity,over:false,running:true});
@@ -3098,14 +3110,15 @@ function gameAccount(root,key,refreshBoard,course){
       + '<header class="mast"><span>6 <i>STAGES</i></span><span class="hearts">★ × 18</span><button class="sound" type="button"></button></header>'
       + '<div class="poster"><h1>课堂偷吃<em>麦当劳</em></h1><div class="english">Sneak a Bite in Class</div>'
       + '<div class="hero"><img fetchpriority="high" decoding="async" width="1208" height="696" alt="TA Kevin 和 Prof. Xi Li 在黑板前，桌上有六份餐点"></div></div>'
-      + '<div class="controls"><p class="cover-hint">点一下吃一口，<b>老师回头就停！</b><small>Tap for each bite. Stop when they turn!</small></p>'
+      + '<div class="controls"><p class="cover-hint">点一下吃一口，<b>老师看你就停！</b><small>Tap for each bite. Stop when they face you!</small></p>'
       + '<button class="again">开始偷吃 <span>Play</span> ▶</button>'
       + '<button type="button" class="deviceTip">开启音效，体验更佳 · Sound on</button><p class="treat">闯过六关，解锁无限麦旋风！<small>Beat 6 stages to unlock a McFlurry!</small></p>'
       + '<nav class="menu"><button class="tab" aria-controls="scores" aria-expanded="false">排行榜<small>Leaderboard</small></button><button class="tab" aria-controls="guide" aria-expanded="false">怎么玩<small>How to play</small></button></nav>'
       + '<section id="scores" class="ranks" hidden><div class="leaderboard"></div></section>'
       + '<section id="guide" class="rulesheet" hidden>'
       + '<p><b>右上角 ♥ 是生命，掉光就失败。</b> 吃够 70% 并保住至少一颗心。<small>Top right ♥ = lives. Finish 70% with a heart left.</small></p>'
-      + '<p><b>两人都背对你时再吃、蘸酱。</b> 被看见扣 ♥，擦手擦嘴随时安全。<small>Eat or dip when both look away. Spotted? −1 ♥. Wipe anytime.</small></p>'
+      + '<p><b>吃或蘸酱被看见，扣一颗心。</b> 擦手擦嘴随时安全。<small>Spotted eating or dipping? −1 ♥. Wipe anytime.</small></p>'
+      + '<p><b>老师刚侧身，抢吃一口！</b> 按钮亮时点一下或按空格。老师转过脸就停。<small>Tap or press Space on GO as they start to turn. Stop when they face you.</small></p>'
       + '<p><b>连吃会变吵，红条引来回头。</b> 停一停就会变安静。<small>Fast bites raise noise. Red draws attention. Pause to quiet down.</small></p>'
       + '<p><b>点酱碟或按 E 蘸酱，一次吃 6 口。</b><small>Tap the sauce or press E. Six bites per dip.</small></p>'
       + '<p><b>分享换 3 秒掩护。</b> 第 5、6 关选同桌要的食物，选错或超时会引来老师。<small>Share for 3s of cover. In stages 5–6, match your deskmate’s snack in time or teachers turn.</small></p></section><div class="account"></div></div>'
