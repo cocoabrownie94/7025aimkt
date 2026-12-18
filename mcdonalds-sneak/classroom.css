@@ -191,7 +191,9 @@ body{background-color:#e9dfca;padding:0}
 .stage:not(.live3d) #kevinTag{z-index:1;bottom:18%}
 #mealTrack .done{opacity:.58;filter:grayscale(.6)}
 #mealTrack .done:after{content:"✓";position:absolute;right:-3px;bottom:0;background:#145339;color:white;font-size:9px;border-radius:50%;padding:2px}
-.eat-btn.waitTool{background:#355849;color:#fff2ce;font-size:16px}
+.game .desk .eat-btn.waitTool{background:#946e5c;color:#fff8ec}
+.game .desk #tool:is(.hands,.mouth){outline:3px solid #ffbd39}
+.game .desk #tool:is(.hands,.mouth).pulse{animation:none;outline-color:#c4381e;background:#ffdf89}
 .reach{position:absolute;width:115px;left:50%;top:42%;z-index:5;animation:wipe .36s ease-out both;pointer-events:none}
 .reach.pick{animation:pick .28s ease-out both}
 @keyframes pick{0%{transform:translate(45%,75%)}38%{transform:translate(-12%,0)}100%{transform:translate(20%,130%) scale(1.65)}}

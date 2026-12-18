@@ -647,7 +647,9 @@ body{background-color:#e9dfca;padding:0}
 .stage:not(.live3d) #kevinTag{z-index:1;bottom:18%}
 #mealTrack .done{opacity:.58;filter:grayscale(.6)}
 #mealTrack .done:after{content:"✓";position:absolute;right:-3px;bottom:0;background:#145339;color:white;font-size:9px;border-radius:50%;padding:2px}
-.eat-btn.waitTool{background:#355849;color:#fff2ce;font-size:16px}
+.game .desk .eat-btn.waitTool{background:#946e5c;color:#fff8ec}
+.game .desk #tool:is(.hands,.mouth){outline:3px solid #ffbd39}
+.game .desk #tool:is(.hands,.mouth).pulse{animation:none;outline-color:#c4381e;background:#ffdf89}
 .reach{position:absolute;width:115px;left:50%;top:42%;z-index:5;animation:wipe .36s ease-out both;pointer-events:none}
 .reach.pick{animation:pick .28s ease-out both}
 @keyframes pick{0%{transform:translate(45%,75%)}38%{transform:translate(-12%,0)}100%{transform:translate(20%,130%) scale(1.65)}}
@@ -2122,7 +2124,8 @@ function gameAccount(root,key,refreshBoard,course){
   function task(){
     chapter();
     const action=missions[S.task];
-    eatBtn.classList.toggle("waitTool",!!action&&S.task!=="dip");
+    eatBtn.classList.toggle("waitTool",!!action);
+    if(action)eatBtn.textContent="吃一口 · Tap to eat";
     if(level()===7)document.getElementById("level").textContent="甜品 · Bonus";
     const progress=level()===7?S.scoops%FOODS[5].bites/FOODS[5].bites:ratio();
     document.querySelector("#dishProgress i").style.width=(100*progress)+"%";
@@ -2131,7 +2134,6 @@ function gameAccount(root,key,refreshBoard,course){
     if(action){
       tool.querySelector("strong").textContent=action[0];
       tool.querySelector("small").textContent=action[1];
-      if(S.task!=="dip")eatBtn.textContent=action.join(" · ");
     }
   }
   function povHand(side){
@@ -2789,10 +2791,10 @@ function gameAccount(root,key,refreshBoard,course){
   // One physical press buys one bite. Releasing never submits a second bite.
   let inputOwner=null;
   const tray=foodEl.parentElement;
-  function startEating(owner,actionButton=false){
+  function startEating(owner){
     if(!S.running||S.over||!S.started||inputOwner!==null)return;
     inputOwner=owner;
-    if(actionButton&&S.task&&S.task!=="dip")useTool();else bite();
+    bite();
   }
   function stopEating(){
     inputOwner=null;
@@ -2802,7 +2804,7 @@ function gameAccount(root,key,refreshBoard,course){
       if(e.button!==0||inputOwner!==null||e.isPrimary===false)return;
       e.preventDefault();
       if(e.isTrusted && zone.setPointerCapture)try{zone.setPointerCapture(e.pointerId);}catch(err){}
-      startEating(e.pointerId,zone===eatBtn);
+      startEating(e.pointerId);
     });
     for(const event of ["pointerup","pointercancel","lostpointercapture"]){
       zone.addEventListener(event,e=>{
@@ -2810,7 +2812,7 @@ function gameAccount(root,key,refreshBoard,course){
       });
     }
     zone.addEventListener("click",e=>{
-      if((!window.PointerEvent||e.detail===0)&&inputOwner===null){startEating("assist",zone===eatBtn);stopEating();}
+      if((!window.PointerEvent||e.detail===0)&&inputOwner===null){startEating("assist");stopEating();}
     });
   }
   window.addEventListener("pointerup",e=>{if(inputOwner===e.pointerId)stopEating();});
@@ -2966,7 +2968,7 @@ function gameAccount(root,key,refreshBoard,course){
     document.querySelector(".keyGuide").innerHTML=[
       "<kbd>Space</kbd> "+(n===7?"挖 Scoop":n===5?"吃喝 Eat":"吃 Eat"),
 
-      [3,4,6].includes(n)?"<kbd>E</kbd> "+(n===3?"擦手 Wipe":"蘸 / 擦 Tool"):"",
+      [3,4,6].includes(n)?"<kbd>E</kbd> "+(n===3?"擦拭 Wipe":"蘸 / 擦 Tool"):"",
       n===5||n===6?"<kbd>1–3</kbd> 投喂 Share":n===3||n===4?"<kbd>S</kbd> 分享 Share":""
     ].filter(Boolean).join("　");
     selectPlate(plates[0]);
@@ -3117,7 +3119,7 @@ function gameAccount(root,key,refreshBoard,course){
       + '<section id="scores" class="ranks" hidden><div class="leaderboard"></div></section>'
       + '<section id="guide" class="rulesheet" hidden>'
       + '<p><b>右上角 ♥ 是生命，掉光就失败。</b> 吃够 70% 并保住至少一颗心。<small>Top right ♥ = lives. Finish 70% with a heart left.</small></p>'
-      + '<p><b>吃或蘸酱被看见，扣一颗心。</b> 擦手擦嘴随时安全。<small>Spotted eating or dipping? −1 ♥. Wipe anytime.</small></p>'
+      + '<p><b>吃或蘸酱被看见，扣一颗心。</b> 点右侧纸巾或按 E 擦手、擦嘴，随时安全。<small>Spotted eating or dipping? −1 ♥. Tap the napkin or press E to wipe anytime.</small></p>'
       + '<p><b>老师刚侧身，抢吃一口！</b> 按钮亮时点一下或按空格。老师转过脸就停。<small>Tap or press Space on GO as they start to turn. Stop when they face you.</small></p>'
       + '<p><b>连吃会变吵，红条引来回头。</b> 停一停就会变安静。<small>Fast bites raise noise. Red draws attention. Pause to quiet down.</small></p>'
       + '<p><b>点酱碟或按 E 蘸酱，一次吃 6 口。</b><small>Tap the sauce or press E. Six bites per dip.</small></p>'
