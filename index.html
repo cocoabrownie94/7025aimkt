@@ -1765,10 +1765,13 @@
       if(!document.hidden)beep([196,294,330,247,220,294,370,247][S.beat++%8],.09,"sine",.023);
     }
     if(level()<=6){
-      const left=Math.ceil((limits[level()]*1000-elapsedMs())/1000);
       const label=document.getElementById("level");
-      const mode=rushGoals[level()]?"GO "+Math.min(S.rushes,rushGoals[level()])+"/"+rushGoals[level()]:goals[level()]?"♥ "+S.shares+"/"+goals[level()]:"";
-      label.textContent=(left>0&&!S.hits?"★★★ "+left+"s":"★★")+(mode?"  "+mode:"");
+      const rushGoal=rushGoals[level()];
+      const shareGoal=goals[level()];
+      let challenge="";
+      if(rushGoal)challenge="抢吃 GO "+Math.min(S.rushes,rushGoal)+"/"+rushGoal;
+      if(shareGoal)challenge="分享 Share "+Math.min(S.shares,shareGoal)+"/"+shareGoal;
+      label.textContent=challenge;
     }
     if(S.cover)statusTag.textContent="掩护 · Go! "+Math.max(0,(S.coverUntil-now)/1000).toFixed(1)+"s";
     if(seconds===S.seconds)return;
