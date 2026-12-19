@@ -32,7 +32,7 @@ function buildClassroom(canvas, state) {
     return new T.MeshStandardMaterial({map:t,roughness:1});
   }
   const deskWood=grain('#ae805c',true),floorWood=grain('#a6a39b',false);
-  const oak=(window.POLYHAVEN_TEXTURES||{}).oak_veneer_01;
+  const oak="assets/polyhaven/oak_veneer_01.jpg";
   if(oak)new T.TextureLoader().load(oak, texture=>{
     texture.colorSpace=T.SRGBColorSpace;
     texture.wrapS=texture.wrapT=T.RepeatWrapping;

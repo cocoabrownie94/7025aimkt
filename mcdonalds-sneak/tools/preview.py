@@ -19,6 +19,8 @@ page = page.replace('<link rel="stylesheet" href="classroom.css">',
                     '<style>' + (root/'classroom.css').read_text() + '</style>')
 page = re.sub(r'<script src="([^"]+)"></script>',
               lambda m: '<script>' + (root/m[1]).read_text() + '\n</script>', page)
+oak = 'assets/polyhaven/oak_veneer_01.jpg'
+page = page.replace(oak, uri(root/oak, 'image/jpeg'))
 for name in ('kevin', 'mcflurry'):
     path = 'assets/' + name + '.webp'
     page = page.replace(path, uri(root/path, 'image/webp'))

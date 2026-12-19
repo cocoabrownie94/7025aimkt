@@ -774,14 +774,14 @@
   });
   /* ===== 老师 SVG（基于同一形象：圆脸+三七分深棕短发+黑框眼镜+深棕西装+红领带）
         两个真实姿态：back 背影（后脑勺）/ front 正脸，另加 angry 发火表情 ===== */
-  function teacherSVG(pose){
+  function teacherSVG(pose,kevin=false){
     var faceColor = "#F4D9B2";   // 浅米肤色
     var skin = "#E8C9A0";
     var hair = "#211f21";        // 深棕发
     var frame = "#2B1E16";       // 深棕西装（近黑）
     var glassFrame = "#5A3A24";  // 深棕色镜框（贴合参考图，非纯黑）
 
-    var isBack = (pose === "back");
+    var isBack = pose==="back" || pose==="side";
     var isAngry = (pose === "angry");
 
     // 身体骨架（正/背共享同一轮廓尺寸，确保转身时身体位置一致）
@@ -806,18 +806,23 @@
     }
 
     if(isBack){
-      /* ===== 背影：后脑勺 + 深棕西装背，完全看不到脸 ===== */
-      return '<svg viewBox="0 0 176 210" xmlns="http://www.w3.org/2000/svg">'
-        + body()
-        // 脖子（后）
-        + '<rect x="80" y="98" width="16" height="14" fill="' + skin + '"/>'
-        // 后脑勺（深棕圆短发，看不到五官）
-        + '<ellipse cx="88" cy="74" rx="36" ry="40" fill="' + hair + '"/>'
-        // 后脑勺头发纹理（三七分的发旋 + 短发轮廓）
-        + '<path d="M56 70 Q58 44 88 38 Q118 44 120 70 Q114 50 100 52 Q92 44 88 52 Q78 44 72 52 Q62 48 56 70 Z" fill="#2E1F12"/>'
-        + '<path d="M62 44 L66 32 M82 38 L84 26 M110 42 L114 31" stroke="#2E1F12" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
-        + '<path d="M60 62 Q72 56 84 60 M92 60 Q104 56 116 62" stroke="#1F140C" stroke-width="1.5" fill="none"/>'
-        + '</svg>';
+      const turning=pose==="side";
+      return `<svg viewBox="0 0 176 210" xmlns="http://www.w3.org/2000/svg">
+        ${body()}
+        <g transform="${kevin?'':'translate(176 0) scale(-1 1)'}" stroke="#513424" stroke-width="2" stroke-linejoin="round">
+          <path fill="#edba8a" d="M75 87h24v27l-12 9-12-10Z"/>
+          <path fill="#fff7e7" d="M72 105l15 16 15-14 6 6-13 17-8-7-8 6-13-16Z"/>
+          <g transform="rotate(${turning?9:-8} 88 94)">
+            <path fill="#ffdab2" d="M58 74Q52 31 91 31Q124 31 124 68l7 13-7 3Q125 107 108 107Q82 107 68 92Z"/>
+            <path fill="${hair}" d="M69 99Q43 84 49 51Q51 26 82 23Q109 18 127 38L131 51L117 46L119 54L100 46Q97 57 80 58L77 78L70 80Z"/>
+            <path fill="none" stroke="#fff" opacity=".16" stroke-width="4" d="M59 48Q68 30 95 32"/>
+            <path fill="#ffcf9d" d="M79 74Q66 61 65 76Q66 91 80 88"/>
+            <path fill="none" stroke-width="3" d="M79 72L98 74M103 64l13 ${turning?3:-4}"/>
+            <rect x="98" y="68" width="26" height="17" rx="6" fill="#fff" fill-opacity=".27" stroke-width="2.7"/>
+            <ellipse cx="${turning?106:117}" cy="76" rx="2.6" ry="4" fill="#39231a" stroke="none"/>
+            <path fill="none" stroke="#af613d" stroke-linecap="round" d="M108 94q6 ${turning?-4:3} 11 0"/>
+          </g>
+        </g></svg>`;
     }
 
     /* ===== 正脸（回头 / 发火共用同一张脸，仅表情不同） ===== */
@@ -876,12 +881,12 @@
     var pose;
     if(S.angry){ pose = "angry"; }
     else if(S.teacherLooking){ pose = "front"; }
-    else { pose = "back"; }
+    else { pose = S.warn?"side":"back"; }
     const stage=teacherEl.closest(".stage");
     const ta=S.actor==="kevin"||S.actor==="both";
     const prof=S.actor!=="kevin";
     teacherEl.innerHTML=teacherSVG(prof?pose:"back");
-    document.getElementById("assistant").innerHTML=teacherSVG(ta?pose:"back").replace(/#211f21/g,"#70402c").replace(/<svg[^>]+>/,m=>m+'<path fill="#67412a" d="M54 67Q53 97 58 106L55 114Q89 124 121 112L118 104L122 66Z"/>').replace(/#2B1E16/g,"#314969").replace(/#DA291C|#B3201B/g,"#fff0dc");
+    document.getElementById("assistant").innerHTML=teacherSVG(ta?pose:"back",true).replace(/#211f21/g,"#70402c").replace(/#2B1E16/g,"#314969").replace(/#DA291C|#B3201B/g,"#fff0dc");
     stage.classList.toggle("warning",S.warn&&!S.teacherLooking);
     stage.classList.toggle("taUp",ta&&(S.warn||S.teacherLooking));
     stage.classList.toggle("profUp",prof&&(S.warn||S.teacherLooking));
@@ -892,10 +897,10 @@
     }
     gameEl.classList.toggle("caution",S.warn);
     teacherEl.classList.toggle("looking", S.teacherLooking);
-    teacherEl.classList.toggle("warnpose", S.warn);
+    teacherEl.classList.toggle("warnpose", prof&&S.warn);
     teacherEl.classList.toggle("angrypose", S.angry);
     // 姿态变化时触发「转身」3D 旋转动画（rotateY），模拟真正转身
-    if(lastPose !== null && lastPose !== pose){
+    if(prof && lastPose !== null && lastPose !== pose && pose==="front"){
       teacherEl.classList.remove("turn");
       void teacherEl.offsetWidth; // 重排以重启动画
       teacherEl.classList.add("turn");
@@ -1863,7 +1868,14 @@
     const ov=card((n===7?"BONUS":"LEVEL 0"+n)+"　 /　 "+time+" 秒 · SEC",cn+'<small>'+en+'</small>',
       lifeHint+'<div class="dishes">'+foods.map(i=>icons[i]).join(" ")+'</div><div class="lesson">'+hint+'<small>'+english+'</small></div>'+
       starGuide(n),
-      [["开始 · Start ↵",()=>startGame(n)],["课程表 · Courses",courseMap]]);
+      [["开始 · Start ↵",async event=>{
+        const button=event.currentTarget;
+        button.disabled=true;
+        ac();
+        button.textContent="正在准备教室 · Loading…";
+        await loadRoom();
+        if(ov.isConnected)startGame(n);
+      }],["课程表 · Courses",courseMap]]);
     ov.querySelector("footer button").focus({preventScroll:true});
   }
   function startGame(n){
@@ -2077,21 +2089,34 @@
     ov.querySelector(".again").addEventListener("click", courseMap);
     accounts.mount(ov,null);
   }
-  const classroomScripts=["assets/three.min.js","assets/polyhaven/textures.js","classroom.js"];
+  const classroomScripts=["assets/three.min.js","classroom.js"];
   let roomReady;
   function loadRoom(){
     if(roomReady)return roomReady;
-    roomReady=Promise.all(classroomScripts.map(src=>new Promise((resolve,reject)=>{
+    const scripts=Promise.all(classroomScripts.map(src=>new Promise((resolve,reject)=>{
       const script=document.createElement("script");
       script.src=src;
       script.onload=resolve;
-      script.onerror=()=>src.includes("textures")?resolve():reject(Error(src));
+      script.onerror=()=>reject(Error(src));
       document.head.appendChild(script);
-    }))).then(()=>buildClassroom(document.getElementById("room"),S))
-      .catch(e=>console.warn("Using 2D classroom",e));
+    })));
+    let timer;
+    const timeout=new Promise((_,reject)=>{
+      timer=setTimeout(()=>reject(Error("3D load timeout")),4000);
+    });
+    roomReady=Promise.race([scripts,timeout])
+      .then(()=>buildClassroom(document.getElementById("room"),S))
+      .then(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
+      .catch(e=>console.warn("Using 2D classroom",e))
+      .finally(()=>clearTimeout(timer));
     return roomReady;
   }
-  function boot(){showStartOverlay();}
+  function boot(){
+    showStartOverlay();
+    const cover=gameEl.querySelector(".hero img");
+    if(cover.complete)loadRoom();
+    else cover.addEventListener("load",loadRoom,{once:true});
+  }
   boot();
 })();
 </script>
