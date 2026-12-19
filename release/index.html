@@ -2955,8 +2955,22 @@ function gameAccount(root,key,refreshBoard,course){
         button.disabled=true;
         ac();
         button.textContent="正在准备教室 · Loading…";
-        await loadRoom();
-        if(ov.isConnected)startGame(n);
+        function offer2D(){
+          if(!ov.isConnected||ov.querySelector(".use2d"))return;
+          const fallback=document.createElement("button");
+          fallback.className="use2d";
+          fallback.textContent="用 2D 开始 · Play in 2D";
+          fallback.onclick=()=>startGame(n);
+          button.after(fallback);
+        }
+        const timer=setTimeout(offer2D,4000);
+        const ready=await loadRoom();
+        clearTimeout(timer);
+        if(!ov.isConnected)return;
+        if(ready){startGame(n);return;}
+        button.disabled=false;
+        button.textContent="重试 3D · Retry 3D";
+        offer2D();
       }],["课程表 · Courses",courseMap]]);
     ov.querySelector("footer button").focus({preventScroll:true});
   }
@@ -3176,28 +3190,30 @@ function gameAccount(root,key,refreshBoard,course){
   function loadRoom(){
     if(roomReady)return roomReady;
     const scripts=Promise.all(classroomScripts.map(src=>new Promise((resolve,reject)=>{
+      if(src.endsWith("three.min.js")?window.THREE:window.buildClassroom){resolve();return;}
       const script=document.createElement("script");
-      script.src=src;
+      script.src=src+"?rev=room2";
       script.onload=resolve;
       script.onerror=()=>reject(Error(src));
       document.head.appendChild(script);
     })));
-    let timer;
-    const timeout=new Promise((_,reject)=>{
-      timer=setTimeout(()=>reject(Error("3D load timeout")),4000);
+    roomReady=scripts.then(async()=>{
+      if(S.running){roomReady=null;return false;}
+      const canvas=document.getElementById("room");
+      buildClassroom(canvas,S);
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      if(!canvas.parentElement.classList.contains("live3d"))throw Error("3D unavailable");
+      return true;
+    }).catch(error=>{
+      roomReady=null;
+      console.warn("Classroom unavailable",error);
+      return false;
     });
-    roomReady=Promise.race([scripts,timeout])
-      .then(()=>buildClassroom(document.getElementById("room"),S))
-      .then(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))))
-      .catch(e=>console.warn("Using 2D classroom",e))
-      .finally(()=>clearTimeout(timer));
     return roomReady;
   }
   function boot(){
     showStartOverlay();
-    const cover=gameEl.querySelector(".hero img");
-    if(cover.complete)loadRoom();
-    else cover.addEventListener("load",loadRoom,{once:true});
+    loadRoom();
   }
   boot();
 })();
